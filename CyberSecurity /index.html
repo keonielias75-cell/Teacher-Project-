@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>How Big Websites Stay Secure</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="#top">🛡️ Security Lessons</a>
+    <div class="navlinks">
+      <a href="#platforms">Platforms</a>
+      <a href="#breaches">Breaches</a>
+      <a href="#encryption">Encryption</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#quiz">Quiz</a>
+      <a href="../index.html" class="nav-cta">Open SafeScan →</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <p class="eyebrow">Teacher Project · CyberSecurity research · December 2026</p>
+    <h1>How Facebook, Google, X, TikTok &amp; friends<br>protect their websites</h1>
+    <p class="lead">The biggest social platforms rarely got hurt by fancy hacking. Their worst breaches came from basic mistakes: passwords in log files, lookup tools with no speed limit, staff tricked into sharing login codes, and outside vendors holding private data. Here's what they learned and what a small website can copy.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main>
+    <!-- Big idea -->
+    <section class="card idea">
+      <h2>💡 The big idea: defaults beat advice</h2>
+      <p>When Twitter asked people to turn on two-step login, almost nobody did. When Google turned it on <em>for</em> people, account takeovers fell by half. The same goes for code: frameworks that escape user text automatically stop XSS better than reminding developers to be careful.</p>
+      <p><strong>Make the safe choice happen automatically, without anyone having to pick it.</strong></p>
+    </section>
+
+    <!-- Platforms -->
+    <section id="platforms">
+      <h2 class="section-title">🌐 Platform explorer</h2>
+      <p class="section-sub">Pick a platform to see how it protects logins, messages and its website, and what went wrong in the past.</p>
+      <div class="pills" id="platform-pills" role="tablist" aria-label="Platforms"></div>
+      <article class="card platform" id="platform-card" aria-live="polite"></article>
+    </section>
+
+    <!-- Breaches -->
+    <section id="breaches">
+      <h2 class="section-title">💥 Famous breaches &amp; the lesson from each</h2>
+      <p class="section-sub">None of these needed advanced hacking. Filter by the kind of mistake:</p>
+      <div class="pills" id="breach-filters"></div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- Patterns -->
+    <section class="card">
+      <h2>🔁 Three patterns that keep coming back</h2>
+      <div class="grid3" id="patterns"></div>
+    </section>
+
+    <!-- Encryption -->
+    <section id="encryption" class="card">
+      <h2>🔒 Who can read your messages? (late 2026)</h2>
+      <p class="section-sub">End-to-end encryption (E2EE) means only the people in the chat hold the keys, so not even the company can read it.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Platform</th><th>Status</th><th>Details</th></tr></thead>
+          <tbody id="e2ee-body"></tbody>
+        </table>
+      </div>
+      <p class="callout"><strong>Lesson:</strong> where the keys live matters more than the word "encrypted". X Chat stores keys on X's own servers behind a 4-digit PIN, and X admits "a malicious insider or X itself" could get in.</p>
+    </section>
+
+    <!-- Headers -->
+    <section class="card">
+      <h2>🧱 Website armour: security headers</h2>
+      <p>Headers are short instructions your server sends with every page, telling the browser what to block. A 2016 Google study found <strong>94.72%</strong> of Content-Security-Policies could be bypassed. YouTube and Reddit now use strict "nonce" policies; Facebook, X, TikTok, Discord, LinkedIn and Snapchat use weaker allow-lists. A brand-new small site can be <em>stricter than Facebook</em>.</p>
+      <div class="code-head"><span>Starter header set for a small site</span><button class="btn small" id="copy-headers" type="button">Copy</button></div>
+      <pre class="code" id="headers-code">Strict-Transport-Security: max-age=63072000; includeSubDomains
+Content-Security-Policy: script-src 'nonce-RANDOM' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Set-Cookie: session=...; Secure; HttpOnly; Path=/; SameSite=Lax</pre>
+    </section>
+
+    <!-- Checklist -->
+    <section id="checklist" class="card">
+      <div class="check-head">
+        <h2>✅ Checklist for your own website</h2>
+        <button class="btn small ghost" id="reset-checklist" type="button">Reset</button>
+      </div>
+      <div class="progress"><div class="bar" id="check-bar"></div></div>
+      <p class="progress-text" id="check-progress"></p>
+      <div id="checklist-groups"></div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="card">
+      <h2>🧠 Quick quiz</h2>
+      <p class="section-sub">Test what you learned. Click an answer to check it.</p>
+      <div id="quiz-box"></div>
+      <p class="quiz-score" id="quiz-score"></p>
+    </section>
+  </main>
+
+  <footer>
+    Research compiled December 2026 from company blogs, regulators (Irish DPC, FTC, NYDFS), NIST, OWASP and tech press.<br>
+    Full report with every source: <a href="reports/Social%20media%20cybersecurity%20practices.md">Social media cybersecurity practices.md</a> · <a href="../index.html">Back to SafeScan</a>
+  </footer>
+
+  <script src="index.js"></script>
+</body>
+</html>

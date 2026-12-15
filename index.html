@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Privacy lock: the page may only use its own files. It can only talk to the SafeScan API on this
+       same computer (connect-src 'self'), never the internet, load outside images, fonts or frames, or submit forms, so the
+       code you scan can never be sent anywhere. ("file:" keeps it working from your Desktop.) -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SafeScan — Website Security Checker</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>SafeScan</h1>
+        <p class="tagline">Drop in your website's code. SafeScan looks for mistakes hackers could use to break in, then tells you how to fix them.</p>
+      </div>
+    </div>
+    <p class="privacy-pill">🔒 Your files never leave your computer. Everything is checked on this computer, in the browser or by the local SafeScan API.</p>
+  </header>
+
+  <main>
+    <!-- ============ STEP 1: ADD CODE ============ -->
+    <section class="card" id="input-card" aria-labelledby="input-title">
+      <h2 id="input-title"><span class="step">1</span> Add your code</h2>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-upload" id="tab-upload">Upload files</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-paste" id="tab-paste">Paste code</button>
+      </div>
+
+      <div class="panel" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+        <div class="dropzone" id="dropzone" tabindex="0">
+          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p class="drop-title">Drag &amp; drop files or a whole folder here</p>
+          <p class="drop-sub">Any code: HTML, CSS, JavaScript, Swift, Python 3, Java, Kotlin, Go, PHP, Ruby, C/C++, C#, shell scripts, config and .env files. Images, videos and other non-text files are skipped.</p>
+          <div class="drop-buttons">
+            <label class="btn primary">Choose files
+              <input type="file" id="file-input" multiple hidden>
+            </label>
+            <label class="btn">Choose a folder
+              <input type="file" id="folder-input" webkitdirectory multiple hidden>
+            </label>
+            <button class="btn ghost" id="sample-btn" type="button">Try a sample</button>
+          </div>
+          <p class="privacy-note">🔒 <strong>Your files stay on your computer.</strong> They are read only inside this browser tab. The page is locked so it cannot connect to the internet: the only place it can send code is the SafeScan API running on this same computer. Secret values are hidden in the results, and everything is wiped when you press "Scan something else" or close the tab.</p>
+          <p class="api-status" id="api-status" role="status" aria-live="polite"><span class="api-dot" aria-hidden="true"></span><span id="api-status-text">Checking for the SafeScan API…</span></p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
+        <label for="paste-area" class="sr-only">Paste your code</label>
+        <!-- No spellcheck, autofill or writing-helper extensions: some of them send typed text to their servers. -->
+        <textarea id="paste-area" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                  data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="Paste HTML, CSS, JavaScript, Swift, Python or any other code here…"></textarea>
+        <div class="paste-row">
+          <label for="paste-lang">Language</label>
+          <select id="paste-lang">
+            <option value="auto">Detect automatically</option>
+            <option value="html">HTML</option>
+            <option value="js">JavaScript / TypeScript</option>
+            <option value="css">CSS</option>
+            <option value="php">PHP</option>
+            <option value="py">Python</option>
+            <option value="swift">Swift</option>
+            <option value="java">Java</option>
+            <option value="kotlin">Kotlin</option>
+            <option value="go">Go</option>
+            <option value="ruby">Ruby</option>
+            <option value="c">C / C++</option>
+            <option value="csharp">C#</option>
+            <option value="shell">Shell script</option>
+            <option value="text">Other (check for leaked keys only)</option>
+          </select>
+          <button class="btn primary" id="paste-btn" type="button">Scan code</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROGRESS ============ -->
+    <section class="card progress" id="progress" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="progress-text">Scanning…</p>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <!-- ============ STEP 2: RESULTS ============ -->
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="card summary">
+        <h2 id="results-title"><span class="step">2</span> Your results</h2>
+        <div class="summary-grid">
+          <div class="score">
+            <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" class="ring-bg"/>
+              <circle cx="60" cy="60" r="52" class="ring-fg" id="ring-fg"/>
+            </svg>
+            <div class="score-text">
+              <span id="score-num">–</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+          <div class="verdict">
+            <p class="grade" id="grade"></p>
+            <p id="verdict-text"></p>
+            <p class="meta" id="scan-meta"></p>
+          </div>
+        </div>
+
+        <div class="chips" id="chips" aria-label="Filter by severity"></div>
+
+        <div class="actions">
+          <button class="btn" id="export-btn" type="button">Download report</button>
+          <button class="btn ghost" id="reset-btn" type="button">Scan something else</button>
+        </div>
+      </div>
+
+      <div class="card" id="fixes-card">
+        <h2><span class="step">3</span> Improvements to make</h2>
+        <p class="hint">Start at the top: these are sorted from most to least dangerous.</p>
+        <ol class="fixes" id="fixes"></ol>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">4</span> Every problem, file by file</h2>
+        <div id="files"></div>
+      </div>
+    </section>
+
+    <!-- ============ WHAT IT CHECKS ============ -->
+    <section class="card about">
+      <h2>What SafeScan checks</h2>
+      <div class="about-grid">
+        <div><h3>🔑 Leaked secrets</h3><p>Passwords, API keys, tokens and private keys written straight into your code where anyone can read them.</p></div>
+        <div><h3>💉 Code injection (XSS)</h3><p>Places where text from a user could turn into running code, like <code>innerHTML</code>, <code>eval()</code> and <code>document.write()</code>.</p></div>
+        <div><h3>🗄️ Database attacks</h3><p>SQL queries built by gluing strings together, which lets attackers rewrite your query.</p></div>
+        <div><h3>🌐 Unsafe connections</h3><p>Plain <code>http://</code> links, forms that send passwords in the URL, and open CORS settings.</p></div>
+        <div><h3>🧩 Risky third-party code</h3><p>Outside scripts loaded without an integrity check, and iframes or popups that aren't locked down.</p></div>
+        <div><h3>🔐 Login &amp; password safety</h3><p>Fast password hashes (MD5/SHA), plain-text password checks, passwords in logs, short minimum lengths, unsafe login cookies and missing rate limits. These are the mistakes behind real breaches at LinkedIn, Facebook and Twitter.</p></div>
+        <div><h3>🕵️ Account leaks</h3><p>Error messages like "User not found" that let bots find out who uses your site, plus a missing <code>security.txt</code> and a <code>.env</code> file that isn't in <code>.gitignore</code>.</p></div>
+        <div><h3>📱 App code</h3><p>Swift, Kotlin, Java and other app code: secrets inside the app, tokens in UserDefaults instead of the Keychain, plain <code>http://</code>, HTTPS checks turned off and unsafe Info.plist / AndroidManifest settings.</p></div>
+        <div><h3>⚙️ Server-side slip-ups</h3><p>PHP and Python code that runs shell commands, loads unsafe data, or leaves debug mode on.</p></div>
+      </div>
+      <p class="disclaimer">SafeScan matches your code against known risky patterns. It is a great first check, but it can miss problems and can sometimes flag code that is actually safe. For a real website that handles people's data, also have a person review it.</p>
+    </section>
+  </main>
+
+  <footer>Built for the Teacher Project · Runs offline: on the local SafeScan API or in your browser · <a href="CyberSecurity%20/index.html">How big websites stay secure →</a></footer>
+
+  <script src="index.js"></script>
+</body>
+</html>

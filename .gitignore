@@ -1,0 +1,12 @@
+# Secret keys: never upload these (API/.env holds your Facebook/Instagram/Reddit keys)
+.env
+.env.*
+!.env.example
+
+# Installed packages and build output
+node_modules/
+dist/
+
+# Logs and system files
+*.log
+.DS_Store

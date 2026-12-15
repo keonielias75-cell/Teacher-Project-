@@ -1,0 +1,13 @@
+{
+  "name": "safescan",
+  "version": "1.0.0",
+  "description": "SafeScan: a website security checker. Runs on your own computer, no installs needed.",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node API/server.js",
+    "demo": "node API/demo.js",
+    "test": "node --test tests/"
+  }
+}
